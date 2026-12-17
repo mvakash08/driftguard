@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "hindsight-architect": {
+      "commit": "86ee174325352083849679ecb01b829a36b85f65",
+      "computedHash": "97faffde53be71b4c00ac5e68c3abf5b468905830569f2ac6abb3b794945115b",
+      "installMode": "copy",
+      "skillPath": "skills/hindsight-architect/SKILL.md",
+      "source": "hindsightai/hindsight-skills",
+      "sourceType": "github"
+    },
+    "hindsight-docs": {
+      "commit": "86ee174325352083849679ecb01b829a36b85f65",
+      "computedHash": "c9f364a47a90ba5f223627f84c98dcd6ca7bca374b57e3e410bc2b6966554800",
+      "installMode": "copy",
+      "skillPath": "skills/hindsight-docs/SKILL.md",
+      "source": "hindsightai/hindsight-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

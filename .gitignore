@@ -1,4 +1,16 @@
+# secrets — never commit API keys
 .env*
+!.env.example
+
+# deps & build
 node_modules/
 .next/
+.next-build/
+out/
+*.tsbuildinfo
+next-env.d.ts
 
+# misc
+.DS_Store
+*.log
+.vercel
