@@ -91,7 +91,7 @@ export function DemoGuide({
   return (
     <div className="mx-auto max-w-3xl p-6">
       <div className="mb-6">
-        <div className="text-[11px] font-semibold uppercase tracking-widest text-violet-300">HackWithHyderabad 4.0 · Hindsight memory</div>
+        <div className="text-[11px] font-semibold uppercase tracking-widest text-violet-300">Accounts Payable · Hindsight memory</div>
         <h1 className="mt-1 text-2xl font-bold leading-tight text-white">
           AP systems don’t lose money on bad math.
           <br />

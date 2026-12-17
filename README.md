@@ -1,7 +1,8 @@
 # DriftGuard: the Accounts Payable agent that remembers
 
-> **HackWithHyderabad 4.0 · AI Agents That Learn Using Hindsight**
->
+**🔗 Live demo:** https://driftguard-eta.vercel.app/
+**▶️ Demo video:** _[YOUTUBE_DEMO_URL — add link here]_
+
 > Amazon lost $19M to padded vendor invoices. Google & Facebook lost $120M to a fake hardware supplier. Neither loss came from bad math. AP systems simply have **no memory**.
 
 DriftGuard is an autonomous Accounts Payable (AP) triage agent for Indian SMBs. It stores every vendor contract, every invoice and every human decision in **[Hindsight](https://hindsight.vectorize.io/)**. Using that memory it catches problems that a stateless invoice scanner cannot see:
@@ -82,23 +83,42 @@ Stateless mode runs the same document checks (arithmetic, GST slab and CGST/SGST
 
 ---
 
-## How Hindsight memory is used
+## How DriftGuard Uses Hindsight Memory
 
-One bank, `driftguard-ap-bank`, is configured with a skeptical AP-controller `reflectMission`, a finance-specific `retainMission` / `observationsMission`, and disposition `{ skepticism: 4, literalism: 4, empathy: 2 }`.
+One bank, `driftguard-ap-bank`, configured with a skeptical AP-controller `reflectMission`, a finance-specific `retainMission` / `observationsMission`, and disposition `{ skepticism: 4, literalism: 4, empathy: 2 }`. Every memory is tagged `vendor:<id>` + `kind:<contract|invoice|exception>`.
 
-| Memory | When it is written | Hindsight call | Tags | Used by |
-|---|---|---|---|---|
-| **World facts: signed contracts** (rate card, 3% surcharge cap, GST, Net-30) | Simulator Month 1 | `retainBatch` (`document_id: contract-<vendor>`) | `vendor:x`, `kind:contract` | rate/cap checks, dispute emails |
-| **Temporal invoice history** (date, line items, unit rates, surcharge %, GSTIN, status) | Each simulator month, and every human decision | `retainBatch` with `timestamp` = invoice/decision date | `vendor:x`, `kind:invoice` | creep trend, duplicate detection |
-| **Experiences: human-approved exceptions** | **Approve & Remember** | `retainBatch` (exception + approved invoice, one call) | `vendor:x`, `kind:exception` | auto-passing future invoices |
-| **Observations** | Hindsight consolidation, automatic after retain | (built-in) | inherited | Memory Inspector → History |
-| **Vendor Mental Model** | Inspector / after seeding / in the background during analysis | `reflect(..., { responseSchema })` | `vendor:x` | prompt context, Inspector |
-| **Policy overrides** | Retaining a newer contract | `retain` (newer `effectiveFrom`) | `vendor:x`, `kind:contract` | newest contract wins in the rules engine |
+### Retain: what gets written, and when
+- **Contracts** (rate card, 3% surcharge cap, GST terms): simulator Month 1, `document_id: contract-<vendor>`.
+- **Invoice history** (line items, unit rates, surcharge %, status): every simulator month and every human decision, with `timestamp` = invoice date so recall is temporal.
+- **Learned exceptions**: **Approve & Remember** turns a free-text note ("accept up to 12% until Q2") into a scoped rule (SKU, max variance, validity date) and retains it together with the approved invoice in one `retainBatch`.
+- Structured JSON rides in `metadata.payload`; Hindsight returns it on recall, so the rules engine reads exact numbers rather than prose.
+- Every write has a `document_id`, so re-seeding and retries upsert instead of duplicating.
 
-Other design choices:
-- **Idempotent writes**: every retain carries a `document_id`, so re-seeding or retrying upserts instead of duplicating memories. That is also why the server can safely retry a failed retain once.
-- **Time budgets** on every memory call (recall 12s, retain 30s, reflect 45s), so a slow call never freezes the UI.
-- **Live transparency**: every Hindsight call (op, detail, latency) is returned to the UI and listed under **Memory Inspector → Activity**.
+### Recall: what the agent reads before judging an invoice
+- **3 parallel `recall()` calls**, scoped by tags: billing history (`budget: "mid"`, 6k tokens), contract terms (`all_strict`), finance-approved exceptions.
+- **Temporal guard**: only invoices dated on or before the one under review count as history.
+- Deterministic checks then run on recalled data: surcharge vs cap and multi-month creep, unit price vs rate card (honouring exceptions), duplicate one-time fees, invoice-number reuse.
+
+### Reflect: the vendor mental model
+- `reflect()` with a `responseSchema` returns a structured model per vendor: reliability score, risk level, billing quirks, active exceptions.
+- It takes ~5–10 s, so it is cached per vendor, invalidated whenever that vendor gets new memories, and refreshed in the background. The simulator warms it after seeding.
+- The model goes into the LLM prompt and the **Memory Inspector → Mental Model** tab.
+
+### Why stateless RAG fails here
+- Each trap invoice is **internally valid**: the arithmetic, GST split and GSTIN are all correct. The error is only visible against *history*.
+- **Surcharge creep** is a trend (3.0 → 3.5 → 3.8 → 4.2 → 5.8 → 7.5%). Vector-searching one PDF against a contract finds the cap but not the five invoices that drifted toward it.
+- **Learned exceptions** are decisions a human made later. They exist nowhere in the document corpus, so a stateless agent flags the same approved GPU price every month.
+- **Duplicate fees** need the fact "this ₹15,000 was already billed in November on another invoice number". That is event memory, not document retrieval.
+
+| Memory | Hindsight call | Tags | Used by |
+|---|---|---|---|
+| Contracts | `retainBatch` | `vendor:x`, `kind:contract` | rate/cap checks, dispute emails |
+| Invoice history | `retainBatch` + `timestamp` | `vendor:x`, `kind:invoice` | creep trend, duplicate detection |
+| Learned exceptions | `retainBatch` (exception + invoice) | `vendor:x`, `kind:exception` | auto-passing future invoices |
+| Observations | automatic consolidation | inherited | Memory Inspector → History |
+| Mental model | `reflect(..., { responseSchema })` | `vendor:x` | prompt context, Inspector |
+
+Operational details: time budgets on every call (recall 12 s, retain 30 s with one retry, reflect 45 s); every Hindsight call (op, detail, latency) is returned to the UI under **Memory Inspector → Activity**.
 
 SDK: `@vectorize-io/hindsight-client@1.3.2`. Methods used: `createBank`, `deleteBank`, `retainBatch`, `recall`, `reflect`, `listMemories`, `getVersion`.
 
@@ -161,7 +181,7 @@ npm run dev                  # http://localhost:3000
 
 Secrets stay server-side: `.env*` is git-ignored, keys are only read in `server-only` modules, and error messages are scrubbed of anything that looks like a key.
 
-**Deploy to Vercel:** import the GitHub repo, add the env vars above, and deploy. Long-running routes set `maxDuration` (seeding ≤ 120s).
+**Deploy to Vercel:** import the GitHub repo, add the env vars above, and deploy. Every API route sets `maxDuration = 60` (the simulator seeds one month per request, so each call stays well under it). Uploads are capped at 4 MB to stay under Vercel's 4.5 MB request-body limit.
 
 Regenerate the sample PDFs with `node scripts/make-sample-pdfs.mjs`.
 
@@ -170,27 +190,16 @@ Regenerate the sample PDFs with `node scripts/make-sample-pdfs.mjs`.
 ## Resilience & edge cases
 
 - **LLM fallback chain**: Groq `gpt-oss-120b` → Gemini `3.5-flash-lite` → Groq `gpt-oss-20b` (a separate rate-limit bucket) → Gemini `flash-lite-latest`. Each step is triggered by an HTTP error, a 429 (the model then cools down for its `Retry-After`), a timeout, invalid JSON, or JSON that fails the **zod** schema. If all of them fail, you get rules-only verdicts. A **Simulate Groq outage** toggle demonstrates the fallback live.
-- **PDF upload**: rejects non-PDFs (magic-byte check), files over 8 MB, and scanned PDFs with no text layer, each with a clear message. Unknown vendors get their own memory scope and come back YELLOW, *"no contract in memory"*.
+- **PDF upload**: rejects non-PDFs (magic-byte check), files over 4 MB, and scanned PDFs with no text layer, each with a clear message. Unknown vendors get their own memory scope and come back YELLOW, *"no contract in memory"*.
 - **Validation**: zod on every request body. Indian number formats ("1,65,000") are normalised. Learned exceptions have scope, max variance and validity date ("until Q2" is resolved to Indian fiscal quarters from the decision date).
 
 ---
 
-## Band AI Desktop workflow
+## Development Workflow
 
-The hackathon requires [Band AI Desktop](https://www.band.ai). DriftGuard was built with this workflow:
+DriftGuard was built in [Band AI Desktop](https://www.band.ai): a dedicated workspace room logged each build phase (Hindsight + LLM plumbing → dataset and API routes → dashboard → Vercel deploy), along with the curl test output and the Stateless-vs-Hindsight verdict for every trap invoice. Run `npm run smoke` to reproduce the full 25-check end-to-end test against any deployment (`BASE_URL=https://… npm run smoke`).
 
-1. Create a Band AI workspace room, e.g. **"DriftGuard build"**.
-2. Log each build milestone in the room:
-   - Phase 1: Hindsight + Groq/Gemini plumbing verified
-   - Phase 2: dataset + 5 API routes, curl-tested
-   - Phase 3: 3-pane dashboard
-   - Phase 4: deploy
-3. Paste the curl/API test results and the demo verdicts (Stateless vs Hindsight per trap) into the room as the running test log.
-4. Capture 2–3 screenshots of the room for this README and the demo video. Save them in `docs/band-ai/` and link them below.
-
-<!-- Add Band AI Desktop screenshots here:
-![Band AI room](docs/band-ai/room.png)
--->
+<!-- Band AI Desktop screenshots: ![Band AI room](docs/band-ai/room.png) -->
 
 ---
 

@@ -1,6 +1,7 @@
 // The DriftGuard agent: Stateless vs Hindsight-powered invoice triage.
 
 import "server-only";
+import { after } from "next/server";
 import type { AnalysisResult, Finding, HindsightOp, Invoice, LearnedException, LlmMeta, MentalModel, Verdict } from "./types";
 import { invoiceChecks, memoryChecks, passedChecks, verdictFrom } from "./rules";
 import { cachedMentalModel, recallVendor, reflectVendor, type VendorRecall } from "./hindsight";
@@ -84,7 +85,8 @@ async function hindsight(inv: Invoice, opts: { forceFallback?: boolean }, starte
   // critical path: use the cached one (warmed by the simulator / Memory Inspector) and, if
   // it is stale, refresh it in the background for the next invoice.
   const mm: MentalModel | undefined = cachedMentalModel(inv.vendorId);
-  if (!mm) void reflectVendor(inv.vendorId, inv.vendorName, []).catch(() => undefined);
+  // after(): on serverless the refresh keeps running once the response is sent.
+  if (!mm) after(() => reflectVendor(inv.vendorId, inv.vendorName, []).then(() => undefined, () => undefined));
   let recall: VendorRecall;
   try {
     recall = await recallVendor(inv.vendorId, query, ops);

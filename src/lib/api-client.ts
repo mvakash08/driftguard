@@ -9,7 +9,11 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error("Network error — is the server running?");
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body.error ?? `HTTP ${res.status}`), { ops: body.ops as HindsightOp[] | undefined });
+  if (!res.ok) {
+    // Platform errors (Vercel body limit / function timeout) arrive without our JSON body.
+    const platform = res.status === 413 ? "File too large for upload (max 4 MB)" : res.status === 504 ? "Server timed out — please retry" : undefined;
+    throw Object.assign(new Error(body.error ?? platform ?? `HTTP ${res.status}`), { ops: body.ops as HindsightOp[] | undefined });
+  }
   return body as T;
 }
 const post = <T,>(url: string, data: unknown) =>

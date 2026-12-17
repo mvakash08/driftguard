@@ -299,6 +299,7 @@ export default function Dashboard() {
   // ---- PDF upload
   const upload = async (file: File) => {
     if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") return toast("Please drop a PDF invoice", "err");
+    if (file.size > 4 * 1024 * 1024) return toast("PDF is larger than 4 MB — please upload a smaller invoice", "err");
     setUploading(`Parsing ${file.name}…`);
     try {
       const r = await api.upload(file, forceFallback);

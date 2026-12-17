@@ -5,7 +5,7 @@ import type { HindsightOp } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 60; // each call retains one month (~5-15 s); fits every Vercel plan
 
 /**
  * 6-Month Time-Travel Simulator.
