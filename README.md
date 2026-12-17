@@ -1,7 +1,7 @@
 # DriftGuard: the Accounts Payable agent that remembers
 
 **🔗 Live demo:** https://driftguard-eta.vercel.app/
-**▶️ Demo video:** _[YOUTUBE_DEMO_URL — add link here]_
+**▶️ Demo video:** https://youtu.be/1SFTzVcEGUE
 
 > Amazon lost $19M to padded vendor invoices. Google & Facebook lost $120M to a fake hardware supplier. Neither loss came from bad math. AP systems simply have **no memory**.
 
