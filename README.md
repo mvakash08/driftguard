@@ -239,6 +239,7 @@ docs/                        # write-up, demo script, video thumbnail
 ## Team
 
 **Team Hope** (team code `9ce37426`)
+
 | Member | Role |
 |---|---|
 | **M. Venkata Akash** ([@mvakash08](https://github.com/mvakash08)) | Team Lead |
