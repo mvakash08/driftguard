@@ -2,7 +2,7 @@
 
 - 🔗 **Live demo:** https://driftguard-eta.vercel.app/
 - ▶️ **Demo video:** https://youtu.be/1SFTzVcEGUE
-- 👥 **Team Hope** · Team code `9ce37426` · Built by [M. Venkata Akash](https://github.com/mvakash08) (Team Lead)
+- 👥 **Team Hope** · Team code `9ce37426` · Led by [M. Venkata Akash](https://github.com/mvakash08) · [6 members](#team)
 
 [![DriftGuard demo video: Valid invoice, still overbilled](docs/assets/demo-thumbnail.png)](https://youtu.be/1SFTzVcEGUE)
 
@@ -239,4 +239,11 @@ docs/                        # write-up, demo script, video thumbnail
 ## Team
 
 **Team Hope** (team code `9ce37426`)
-- **M. Venkata Akash**, Team Lead: [@mvakash08](https://github.com/mvakash08)
+| Member | Role |
+|---|---|
+| **M. Venkata Akash** ([@mvakash08](https://github.com/mvakash08)) | Team Lead |
+| Mandala Srivathsav | Member |
+| Venkata Ram Sharan | Member |
+| Siddartha K | Member |
+| Mohammad Tabish | Member |
+| MallikarjunaNaidu | Member |
