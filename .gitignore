@@ -14,3 +14,10 @@ next-env.d.ts
 .DS_Store
 *.log
 .vercel
+
+# demo video build artefacts
+demo-build/
+*.mp4
+
+# local Claude Code skills (not part of the app)
+.claude/
