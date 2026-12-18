@@ -1,7 +1,10 @@
 # DriftGuard: the Accounts Payable agent that remembers
 
-**🔗 Live demo:** https://driftguard-eta.vercel.app/
-**▶️ Demo video:** https://youtu.be/1SFTzVcEGUE
+- 🔗 **Live demo:** https://driftguard-eta.vercel.app/
+- ▶️ **Demo video:** https://youtu.be/1SFTzVcEGUE
+- 👥 **Team Hope** · Team code `9ce37426` · Built by [M. Venkata Akash](https://github.com/mvakash08) (Team Lead)
+
+[![DriftGuard demo video: Valid invoice, still overbilled](docs/assets/demo-thumbnail.png)](https://youtu.be/1SFTzVcEGUE)
 
 > Amazon lost $19M to padded vendor invoices. Google & Facebook lost $120M to a fake hardware supplier. Neither loss came from bad math. AP systems simply have **no memory**.
 
@@ -199,8 +202,6 @@ Regenerate the sample PDFs with `node scripts/make-sample-pdfs.mjs`.
 
 DriftGuard was built in [Band AI Desktop](https://www.band.ai): a dedicated workspace room logged each build phase (Hindsight + LLM plumbing → dataset and API routes → dashboard → Vercel deploy), along with the curl test output and the Stateless-vs-Hindsight verdict for every trap invoice. Run `npm run smoke` to reproduce the full 25-check end-to-end test against any deployment (`BASE_URL=https://… npm run smoke`).
 
-<!-- Band AI Desktop screenshots: ![Band AI room](docs/band-ai/room.png) -->
-
 ---
 
 ## Project structure
@@ -222,7 +223,20 @@ src/
     Dashboard.tsx, InvoiceInbox.tsx, AnalysisPane.tsx, MemoryInspector.tsx,
     SimulatorBar.tsx, CreepChart.tsx, DemoGuide.tsx, ui.tsx
 public/samples/              # sample GST invoice PDFs for the upload demo
-scripts/make-sample-pdfs.mjs
+scripts/                     # make-sample-pdfs.mjs, smoke.mjs (25-check end-to-end test)
+docs/                        # write-up, demo script, video thumbnail
 ```
 
 **Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · `@vectorize-io/hindsight-client` · Groq · Gemini · unpdf · zod.
+
+---
+
+## More
+
+- 📝 Write-up: [Every Invoice Was Valid. Hindsight Memory Caught the Overbilling.](docs/article.md)
+- 🎬 Demo walkthrough script: [docs/demo-script.md](docs/demo-script.md)
+
+## Team
+
+**Team Hope** (team code `9ce37426`)
+- **M. Venkata Akash**, Team Lead: [@mvakash08](https://github.com/mvakash08)

@@ -21,3 +21,9 @@ demo-build/
 
 # local Claude Code skills (not part of the app)
 .claude/
+skills-lock.json
+
+# local video/upload working files
+/driftguard-demo.srt
+/driftguard-thumbnail.png
+/YOUTUBE_UPLOAD.md
